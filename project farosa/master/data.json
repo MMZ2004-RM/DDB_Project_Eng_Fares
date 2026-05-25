@@ -1,0 +1,233 @@
+{
+  "name": "mydb",
+  "tables": {
+    "college": {
+      "name": "college",
+      "columns": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "num",
+          "type": "int"
+        }
+      ],
+      "rows": [
+        {
+          "name": "fcai",
+          "num": "12"
+        },
+        {
+          "name": "moljhlb",
+          "num": "12"
+        }
+      ]
+    },
+    "doctors": {
+      "name": "doctors",
+      "columns": [
+        {
+          "name": "name_of_doctor",
+          "type": "string"
+        },
+        {
+          "name": "id",
+          "type": "int"
+        }
+      ],
+      "rows": [
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        },
+        {
+          "id": "1",
+          "name_of_doctor": "ahmed"
+        }
+      ]
+    },
+    "student": {
+      "name": "student",
+      "columns": [
+        {
+          "name": "mmz",
+          "type": "string"
+        }
+      ],
+      "rows": []
+    }
+  }
+}

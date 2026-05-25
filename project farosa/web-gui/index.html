@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DistribDB</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0814;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-strong: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 120, 190, 0.18);
+      --text: #f5efff;
+      --muted: rgba(229, 215, 255, 0.72);
+      --accent: #ff7dc0;
+      --accent-2: #9d7bff;
+      --success: #7effc6;
+      --danger: #ff8fa1;
+      --radius: 20px;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      min-height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: #09040d;
+    }
+
+    body {
+      display: flex;
+      min-height: 100%;
+      overflow: hidden;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: rgba(12, 8, 20, 0.95);
+      border-right: 1px solid rgba(255, 120, 190, 0.12);
+      display: flex;
+      flex-direction: column;
+      padding: 28px 20px;
+      gap: 18px;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      color: #ffb0e6;
+    }
+
+    .nav-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 16px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-button.active,
+    .nav-button:hover {
+      background: rgba(255, 120, 190, 0.12);
+      color: #fff;
+    }
+
+    .nav-button span {
+      font-size: 16px;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 30px;
+      border-bottom: 1px solid rgba(255, 120, 190, 0.12);
+      background: rgba(12, 8, 20, 0.95);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 120, 190, 0.14);
+      border: 1px solid rgba(255, 120, 190, 0.18);
+      font-size: 13px;
+    }
+
+    .badge .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #7effc6;
+    }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 30px;
+    }
+
+    .content::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .content::-webkit-scrollbar-thumb {
+      background: rgba(255, 120, 190, 0.2);
+      border-radius: 999px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .panel p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stat {
+      padding: 22px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 120, 190, 0.1);
+    }
+
+    .stat .title {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat .value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .form-row label {
+      min-width: 120px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input,
+    select,
+    textarea {
+      flex: 1;
+      min-width: 160px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    input::placeholder,
+    select option,
+    textarea::placeholder {
+      color: rgba(229, 215, 255, 0.5);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .button {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: transform 0.18s;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+    }
+
+    .button.primary {
+      background: linear-gradient(135deg, #ff7dc0, #9d7bff);
+      color: #fff;
+    }
+
+    .button.success {
+      background: linear-gradient(135deg, #7effc6, #3be6c0);
+      color: #111;
+    }
+
+    .button.warning {
+      background: linear-gradient(135deg, #ffd96d, #ffb153);
+      color: #111;
+    }
+
+    .button.danger {
+      background: linear-gradient(135deg, #ff7d8d, #ff9aa1);
+      color: #111;
+    }
+
+    .button.small {
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+
+    .response {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 120, 190, 0.14);
+      border-radius: 16px;
+      padding: 16px;
+      color: #d9f7ff;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow: auto;
+    }
+
+    .response.error {
+      color: #ffb5d0;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 120, 190, 0.12);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 120, 190, 0.12);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.06);
+      color: #f3e9ff;
+      font-weight: 700;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 120, 190, 0.14);
+      color: #ffdeff;
+      font-size: 12px;
+      border: 1px solid rgba(255, 120, 190, 0.18);
+    }
+
+    .node-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 120, 190, 0.1);
+      border-left: 4px solid transparent;
+      transition: all 0.4s ease;
+    }
+
+    .node-card.online {
+      border-left-color: #7effc6;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .node-card.offline {
+      border-left-color: #ff8fa1;
+      background: rgba(255, 143, 161, 0.08);
+    }
+
+    .node-card.unknown {
+      border-left-color: #888;
+      background: rgba(136, 136, 136, 0.08);
+    }
+
+    .node-card strong {
+      display: block;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .node-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-badge {
+      transition: all 0.4s ease;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-badge.online {
+      background: rgba(126, 255, 198, 0.15);
+      color: #7effc6;
+      border: 1px solid rgba(126, 255, 198, 0.3);
+    }
+
+    .status-badge.offline {
+      background: rgba(255, 143, 161, 0.15);
+      color: #ff8fa1;
+      border: 1px solid rgba(255, 143, 161, 0.3);
+    }
+
+    .status-badge.unknown {
+      background: rgba(136, 136, 136, 0.15);
+      color: #aaa;
+      border: 1px solid rgba(136, 136, 136, 0.3);
+    }
+
+    /* Redesigned Insert Row Styles */
+    .insert-field-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 120, 190, 0.1);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .insert-field-row:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 120, 190, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .insert-field-row:has(input[type="checkbox"]:not(:checked)) {
+      opacity: 0.4;
+      filter: grayscale(0.6);
+    }
+
+    .custom-checkbox {
+      position: relative;
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .custom-checkbox input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .checkmark {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 24px;
+      width: 24px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 120, 190, 0.3);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .custom-checkbox:hover input~.checkmark {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 120, 190, 0.6);
+    }
+
+    .custom-checkbox input:checked~.checkmark {
+      background: linear-gradient(135deg, #ff7dc0, #9d7bff);
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(255, 125, 192, 0.4);
+    }
+
+    .checkmark:after {
+      content: "";
+      position: absolute;
+      display: none;
+      left: 8px;
+      top: 4px;
+      width: 5px;
+      height: 10px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .custom-checkbox input:checked~.checkmark:after {
+      display: block;
+      animation: checkAnim 0.2s ease-out forwards;
+    }
+
+    @keyframes checkAnim {
+      0% {
+        opacity: 0;
+        transform: rotate(45deg) scale(0.5);
+      }
+
+      100% {
+        opacity: 1;
+        transform: rotate(45deg) scale(1);
+      }
+    }
+
+    .field-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 120px;
+      flex-shrink: 0;
+    }
+
+    .field-name {
+      font-weight: 600;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 5px;
+      letter-spacing: 0.3px;
+    }
+
+    .field-type {
+      font-size: 10px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #9d7bff, #ff7dc0);
+      padding: 3px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+      box-shadow: 0 2px 8px rgba(157, 123, 255, 0.3);
+    }
+
+    .field-input {
+      flex: 1;
+      min-width: 160px;
+      font-size: 14px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .field-input:focus {
+      border-color: rgba(255, 120, 190, 0.5);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 120, 190, 0.15);
+    }
+
+    .field-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 12px;
+      padding: 0;
+    }
+
+    .icon-button:hover {
+      background: rgba(255, 120, 190, 0.15);
+      color: #fff;
+      border-color: rgba(255, 120, 190, 0.4);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sidebar">
+    <div class="brand">DistribDB</div>
+    <button class="nav-button active" data-page="dashboard" onclick="showPage(event)"><span>🌟</span> Dashboard</button>
+    <button class="nav-button" data-page="tables" onclick="showPage(event)"><span>🗂️</span> Tables</button>
+    <button class="nav-button" data-page="query" onclick="showPage(event)"><span>🔍</span> Query</button>
+    <button class="nav-button" data-page="write" onclick="showPage(event)"><span>✍️</span> Write</button>
+    <button class="nav-button" data-page="search" onclick="showPage(event)"><span>🔎</span> Search</button>
+    <button class="nav-button" data-page="analysis" onclick="showPage(event)"><span>📊</span> Analysis</button>
+    <button class="nav-button" data-page="nodes" onclick="showPage(event)"><span>💎</span> Nodes</button>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="page-title">Dashboard</h1>
+      <div class="badge"><span class="dot"></span><span id="master-indicator">Master :8080</span></div>
+    </div>
+    <div class="content">
+
+      <section id="dashboard" class="page active">
+        <div id="master-error-banner"
+          style="display:none; background:rgba(255,143,161,0.15); border:1px solid #ff8fa1; color:#ff8fa1; padding:12px 20px; border-radius:12px; margin-bottom:20px; font-weight:600; align-items:center; gap:10px;">
+          <span style="font-size:18px;">⚠️</span> Could not reach master — retrying...
+        </div>
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <h2>Cluster overview</h2>
+              <p class="note">View current master, node health, and table row counts in one place.</p>
+            </div>
+            <div id="last-updated"
+              style="font-size:12px; color:var(--muted); background:rgba(255,255,255,0.05); padding:6px 12px; border-radius:8px; font-weight:500;">
+              Last updated: Just now</div>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="title">Online nodes</div>
+              <div class="value" id="s-nodes">-</div>
+            </div>
+            <div class="stat">
+              <div class="title">Tables</div>
+              <div class="value" id="s-tables">-</div>
+            </div>
+            <div class="stat">
+              <div class="title">Total rows</div>
+              <div class="value" id="s-rows">-</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Current nodes</h2>
+          <p class="note">The active master is highlighted. Offline nodes appear in red.</p>
+          <div id="nodes-dash">Loading...</div>
+        </div>
+        <div class="panel">
+          <h2>Table summary</h2>
+          <div id="tables-dash">Loading...</div>
+        </div>
+      </section>
+
+      <section id="tables" class="page">
+        <div class="panel">
+          <h2>Create a new table</h2>
+          <p class="note">Start by naming the table, then declare each column and type.</p>
+          <div class="form-row"><label>Table name</label><input id="new-table-name" placeholder="students"></div>
+          <div id="columns-container"></div>
+          <div class="button-row"><button class="button warning small" onclick="addColumn()">+ Column</button><button
+              class="button primary" onclick="createTable()">Create table</button></div>
+          <div id="create-resp" class="response" style="display:none"></div>
+        </div>
+        <div class="panel">
+          <h2>Tables</h2>
+          <p class="note">See all configured tables, their columns, and row counts.</p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Table</th>
+                  <th>Columns</th>
+                  <th>Rows</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="tables-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="query" class="page">
+        <div class="panel">
+          <h2>Query existing data</h2>
+          <p class="note">Choose a table and optionally filter by one column.</p>
+          <div class="form-row"><label>Table</label><select id="sel-table"></select></div>
+          <div class="form-row"><label>Filter</label><input id="w-key" placeholder="column"><input id="w-val"
+              placeholder="value"></div>
+          <div class="button-row"><button class="button primary" onclick="doSelect()">Run query</button></div>
+        </div>
+        <div class="panel">
+          <h2>Join tables</h2>
+          <p class="note">Combine rows where columns match across two tables.</p>
+          <div class="form-row"><label>Left</label><select id="j-t1"></select></div>
+          <div class="form-row"><label>Right</label><select id="j-t2"></select></div>
+          <div class="form-row"><label>Condition</label><input id="j-on" placeholder="left_col=right_col"></div>
+          <div class="button-row"><button class="button primary" onclick="doJoin()">Run join</button></div>
+        </div>
+        <div class="panel">
+          <h2>Results</h2>
+          <div id="query-res" class="note">Query results appear here.</div>
+        </div>
+      </section>
+
+      <section id="write" class="page">
+        <div class="panel">
+          <h2>Write operations</h2>
+          <p class="note">Insert, update, or delete rows from the selected table.</p>
+          <div class="form-row"><label>Table</label><select id="ins-table" onchange="loadInsertForm()"></select></div>
+          <div id="insert-hint" class="note">Select a table to display insert fields.</div>
+        </div>
+        <div class="panel">
+          <h2>Insert row</h2>
+          <div id="insert-form"></div>
+          <div class="button-row">
+            <button class="button success" onclick="doInsert()">Insert</button>
+            <button class="button small primary" onclick="clearInsert()">Clear</button>
+            <button class="button small" type="button" onclick="selectAllInsertColumns(true)">Select all</button>
+            <button class="button small danger" type="button" onclick="selectAllInsertColumns(false)">Clear
+              selection</button>
+          </div>
+          <div id="ins-resp" class="response" style="display:none"></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>Update row</h2>
+            <p class="note">Set one column where another column matches.</p>
+            <div class="form-row"><label>Table</label><select id="upd-table"></select></div>
+            <div class="form-row"><label>Set</label><input id="upd-sk" placeholder="column"><input id="upd-sv"
+                placeholder="value"></div>
+            <div class="form-row"><label>Where</label><input id="upd-wk" placeholder="column"><input id="upd-wv"
+                placeholder="value"></div>
+            <button class="button warning" onclick="doUpdate()">Update</button>
+            <div id="upd-resp" class="response" style="display:none"></div>
+          </div>
+          <div class="panel">
+            <h2>Delete row</h2>
+            <p class="note">Remove rows that match a single column value.</p>
+            <div class="form-row"><label>Table</label><select id="del-table"></select></div>
+            <div class="form-row"><label>Where</label><input id="del-wk" placeholder="column"><input id="del-wv"
+                placeholder="value"></div>
+            <button class="button danger" onclick="doDelete()">Delete</button>
+            <div id="del-resp" class="response" style="display:none"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="search" class="page">
+        <div class="panel">
+          <h2>Full-text search</h2>
+          <p class="note">Search a table using the distributed search node.</p>
+          <div class="form-row"><label>Table</label><select id="srch-table"></select></div>
+          <div class="form-row"><label>Term</label><input id="srch-term" placeholder="search text"></div>
+          <div class="button-row"><button class="button primary" onclick="doSearch()">Search</button></div>
+          <div id="srch-res" class="note">Search results appear here.</div>
+        </div>
+      </section>
+
+      <section id="analysis" class="page">
+        <div class="panel">
+          <h2>Analyze data</h2>
+          <p class="note">Run a quick analysis on a chosen table through the Python analytics node.</p>
+          <div class="form-row"><label>Table</label><select id="ana-table"></select></div>
+          <div class="button-row"><button class="button primary" onclick="doAnalyze()">Analyze</button></div>
+          <div id="ana-res" class="note">Analysis results appear here.</div>
+        </div>
+        <div class="panel">
+          <h2>Aggregation</h2>
+          <p class="note">Run aggregate functions using the Node search node.</p>
+          <div class="form-row"><label>Table</label><select id="agg-table"></select></div>
+          <div class="form-row"><label>Function</label><select id="agg-op">
+              <option>SUM</option>
+              <option>AVG</option>
+              <option>MIN</option>
+              <option>MAX</option>
+              <option>COUNT</option>
+            </select><input id="agg-col" placeholder="column"></div>
+          <div class="button-row"><button class="button primary" onclick="doAggregate()">Calculate</button></div>
+          <div id="agg-res" class="note">Aggregation result appears here.</div>
+        </div>
+      </section>
+
+      <section id="nodes" class="page">
+        <div class="panel">
+          <h2>Connected nodes</h2>
+          <p class="note">Monitor master and slave availability in the cluster.</p>
+          <div id="nodes-list">Loading...</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    let MASTER = 'http://localhost:8080';
+    const PYTHON = 'http://172.20.10.5:8082';
+    const NODEJS = 'http://172.20.10.4:8083';
+    const ALL_NODES = ['http://localhost:8080', 'http://127.0.0.1:8080', 'http://172.20.10.3:8080', 'http://172.20.10.2:8081', 'http://172.20.10.5:8082', 'http://172.20.10.4:8083', 'http://10.140.169.5:8080', 'http://10.140.169.242:8081'];
+    let tablesData = {};
+    let pollInterval = null;
+    let pollFailures = 0;
+    let lastUpdatedTime = Date.now();
+
+    window.addEventListener('load', () => { loadSelects(); startDashboardPolling(); });
+
+    function startDashboardPolling() {
+      if (pollInterval) clearInterval(pollInterval);
+      loadDashboard(true);
+      pollInterval = setInterval(() => { loadDashboard(false); }, 5000);
+
+      setInterval(() => {
+        const el = document.getElementById('last-updated');
+        if (el && pollFailures < 3) {
+          const secs = Math.floor((Date.now() - lastUpdatedTime) / 1000);
+          el.textContent = `Last updated: ${secs === 0 ? 'Just now' : secs + ' seconds ago'}`;
+        }
+      }, 1000);
+    }
+
+    function stopDashboardPolling() {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+    }
+
+    function showPage(event) {
+      const page = event.currentTarget.dataset.page;
+      document.querySelectorAll('.nav-button').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === page));
+      document.getElementById('page-title').textContent = page.charAt(0).toUpperCase() + page.slice(1).replace('-', ' ');
+
+      stopDashboardPolling();
+      if (page === 'dashboard') startDashboardPolling();
+      if (page === 'tables') loadTables();
+      if (['query', 'write', 'search', 'analysis', 'nodes'].includes(page)) loadSelects();
+      if (page === 'nodes') loadNodes();
+    }
+
+    async function api(url, method = 'GET', body = null) {
+      const options = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) options.body = JSON.stringify(body);
+      const res = await fetch(url, options);
+      return res.json();
+    }
+
+    async function findMaster() {
+      for (const url of ALL_NODES) {
+        try {
+          const res = await fetch(url + '/health', { signal: AbortSignal.timeout(2000) });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data.message && data.message.includes('master')) {
+            MASTER = url;
+            document.getElementById('master-indicator').textContent = `Master ${url.split(':').pop()}`;
+            return url;
+          }
+        } catch (_) { }
+      }
+      return null;
+    }
+
+    function showResp(id, text, error = false) {
+      const el = document.getElementById(id);
+      el.textContent = typeof text === 'string' ? text : JSON.stringify(text, null, 2);
+      el.className = error ? 'response error' : 'response';
+      el.style.display = 'block';
+    }
+
+    async function loadDashboard(isInitial = false) {
+      if (isInitial) await findMaster();
+
+      try {
+        await fetch(MASTER + '/health', { signal: AbortSignal.timeout(2000) });
+        pollFailures = 0;
+        document.getElementById('master-error-banner').style.display = 'none';
+      } catch (err) {
+        pollFailures++;
+        if (pollFailures < 3) {
+          document.getElementById('master-error-banner').style.display = 'flex';
+          return;
+        } else {
+          document.getElementById('master-error-banner').style.display = 'none';
+        }
+      }
+
+      if (pollFailures >= 3) {
+        document.getElementById('s-nodes').textContent = '-/-';
+        const cards = document.querySelectorAll('#nodes-dash .node-card');
+        cards.forEach(card => {
+          card.className = 'node-card unknown';
+          const badge = card.querySelector('.status-badge');
+          if (badge) {
+            badge.className = 'status-badge unknown';
+            badge.textContent = 'Unknown';
+          }
+        });
+        const el = document.getElementById('last-updated');
+        if (el) el.textContent = 'Connection lost.';
+        return;
+      }
+
+      const nodes = [{ label: 'Master', url: MASTER, master: true }];
+      try {
+        const resp = await api(MASTER + '/slaves');
+        (resp.data || []).forEach(slave => nodes.push({ label: slave.id || slave.address, url: slave.address, master: false }));
+      } catch (_) { }
+
+      let online = 0;
+      const nodeResults = await Promise.all(nodes.map(async node => {
+        const alive = await isAlive(node.url);
+        if (alive) online++;
+        return { ...node, alive };
+      }));
+
+      const container = document.getElementById('nodes-dash');
+      if (container.children.length !== nodeResults.length || container.innerHTML.includes('Loading')) {
+        container.innerHTML = nodeResults.map(n => {
+          const st = n.alive ? 'online' : 'offline';
+          const txt = n.alive ? 'Online' : 'Offline';
+          const safeId = n.url.replace(/[^a-zA-Z0-9]/g, '_');
+          return `<div class="node-card ${st}" id="card-${safeId}">
+              <div>
+                <strong>${n.label}${n.master ? ' (master)' : ''}</strong>
+                <span>${n.url}</span>
+              </div>
+              <span class="status-badge ${st}">${txt}</span>
+            </div>`;
+        }).join('');
+      } else {
+        nodeResults.forEach(n => {
+          const safeId = n.url.replace(/[^a-zA-Z0-9]/g, '_');
+          const cardId = `card-${safeId}`;
+          const card = document.getElementById(cardId);
+          if (card) {
+            const isOnline = n.alive;
+            const badge = card.querySelector('.status-badge');
+            if (isOnline) {
+              card.className = 'node-card online';
+              if (badge) { badge.className = 'status-badge online'; badge.textContent = 'Online'; }
+            } else {
+              card.className = 'node-card offline';
+              if (badge) { badge.className = 'status-badge offline'; badge.textContent = 'Offline'; }
+            }
+          }
+        });
+      }
+
+      document.getElementById('s-nodes').textContent = `${online}/${nodes.length}`;
+
+      try {
+        const resp = await api(MASTER + '/tables');
+        tablesData = resp.data || {};
+        const tableCount = Object.keys(tablesData).length;
+        const rowCount = Object.values(tablesData).reduce((sum, table) => sum + (table.rows?.length || 0), 0);
+        document.getElementById('s-tables').textContent = tableCount;
+        document.getElementById('s-rows').textContent = rowCount;
+        document.getElementById('tables-dash').innerHTML = renderTableSummary(tablesData);
+      } catch (err) {
+        if (isInitial) document.getElementById('tables-dash').innerHTML = '<p style="color:#ff8fa1;">Unable to load table summary.</p>';
+      }
+
+      lastUpdatedTime = Date.now();
+      const el = document.getElementById('last-updated');
+      if (el) el.textContent = 'Last updated: Just now';
+    }
+
+    async function loadTables() {
+      await findMaster();
+      try {
+        const resp = await api(MASTER + '/tables');
+        tablesData = resp.data || {};
+        document.getElementById('tables-list').innerHTML = renderTableList(tablesData);
+      } catch (_) {
+        document.getElementById('tables-list').innerHTML = '<tr><td colspan="4" style="color:#ff8fa1;">Cannot connect to master.</td></tr>';
+      }
+    }
+
+    function renderTableSummary(data) {
+      if (!Object.keys(data).length) return '<p style="color:var(--muted);">No tables created yet.</p>';
+      return `<div class="table-wrapper"><table><thead><tr><th>Table</th><th>Columns</th><th>Rows</th></tr></thead><tbody>${Object.entries(data).map(([name, table]) => `<tr><td>${name}</td><td>${(table.columns || []).map(c => c.name + ':' + c.type).join(', ')}</td><td>${(table.rows?.length || 0)}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    function renderTableList(data) {
+      if (!Object.keys(data).length) return '<tr><td colspan="4" style="color:var(--muted);">No tables available.</td></tr>';
+      return Object.entries(data).map(([name, table]) => `<tr><td>${name}</td><td>${(table.columns || []).map(c => `<span class="tag">${c.name}:${c.type}</span>`).join(' ')}</td><td>${table.rows?.length || 0}</td><td><button class="button small danger" onclick="dropTable('${name}')">Drop</button></td></tr>`).join('');
+    }
+
+    async function loadSelects() {
+      await findMaster();
+      try {
+        const resp = await api(MASTER + '/tables');
+        tablesData = resp.data || {};
+      } catch (_) {
+        tablesData = {};
+      }
+      const tableNames = Object.keys(tablesData);
+      ['sel-table', 'j-t1', 'j-t2', 'ins-table', 'upd-table', 'del-table', 'srch-table', 'ana-table', 'agg-table'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = tableNames.map(name => `<option value="${name}">${name}</option>`).join('');
+      });
+      if (tableNames.length === 0) {
+        document.getElementById('insert-form').innerHTML = '<p class="note">Create a table first to insert data.</p>';
+        document.getElementById('insert-hint').textContent = 'No table selected yet.';
+        return;
+      }
+      loadInsertForm();
+    }
+
+    function addColumn() {
+      const container = document.getElementById('columns-container');
+      const row = document.createElement('div');
+      row.className = 'form-row';
+      row.innerHTML = `<input placeholder="column name" class="col-name"><select class="col-type"><option>string</option><option>int</option><option>float</option><option>bool</option></select><button class="button small danger" type="button" onclick="this.closest('.form-row').remove()">Remove</button>`;
+      container.appendChild(row);
+    }
+
+    async function createTable() {
+      await findMaster();
+      const name = document.getElementById('new-table-name').value.trim();
+      const cols = [];
+      document.querySelectorAll('#columns-container .col-name').forEach((input, idx) => {
+        const type = document.querySelectorAll('#columns-container .col-type')[idx];
+        if (input.value.trim()) cols.push({ name: input.value.trim(), type: type.value });
+      });
+      if (!name) return showResp('create-resp', 'Table name is required.', true);
+      if (!cols.length) return showResp('create-resp', 'Add at least one column.', true);
+      const resp = await api(MASTER + '/create-table', 'POST', { name, columns: cols });
+      showResp('create-resp', resp.message || JSON.stringify(resp), !resp.success);
+      if (resp.success) {
+        loadTables();
+        loadSelects();
+      }
+    }
+
+    async function dropTable(name) {
+      await findMaster();
+      if (!confirm(`Drop table ${name}?`)) return;
+      const resp = await api(MASTER + '/drop-table', 'POST', { type: 'DROP_TABLE', table: name });
+      alert(resp.message || JSON.stringify(resp));
+      loadTables();
+      loadSelects();
+    }
+
+    function normalizeId(name) {
+      return name?.toString().replace(/[\s+\\/\\.&:,;]/g, '_').replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function loadInsertForm() {
+      const table = document.getElementById('ins-table')?.value;
+      if (!table || !tablesData[table]) {
+        document.getElementById('insert-hint').textContent = 'Select a table to begin inserting rows.';
+        document.getElementById('insert-form').innerHTML = '<p class="note">No table selected.</p>';
+        return;
+      }
+      const columns = tablesData[table].columns || [];
+      if (!columns.length) {
+        document.getElementById('insert-hint').textContent = `Table ${table} has no columns.`;
+        document.getElementById('insert-form').innerHTML = '<p class="note">Create columns first.</p>';
+        return;
+      }
+      document.getElementById('insert-hint').innerHTML = `Insert a new row into <strong>${table}</strong>. Check only the columns you want to include, and reorder them if needed.`;
+      document.getElementById('insert-form').innerHTML = columns.map((c, idx) => {
+        const fieldId = normalizeId(c.name);
+        return `
+          <div class="insert-field-row" data-field="${fieldId}" data-col="${c.name}">
+            <label class="custom-checkbox" title="Toggle column inclusion">
+              <input type="checkbox" id="if-check-${fieldId}" checked>
+              <span class="checkmark"></span>
+            </label>
+            <div class="field-info">
+              <span class="field-name">${c.name}</span>
+              <span class="field-type">${c.type}</span>
+            </div>
+            <input id="if-${fieldId}" class="field-input" placeholder="Enter value...">
+            <div class="field-actions">
+              <button class="icon-button" type="button" onclick="moveInsertField(this, -1)" title="Move up">▲</button>
+              <button class="icon-button" type="button" onclick="moveInsertField(this, 1)" title="Move down">▼</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function moveInsertField(button, direction) {
+      const row = button.closest('.insert-field-row');
+      if (!row) return;
+      const sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+      if (!sibling) return;
+      const parent = row.parentElement;
+      if (direction < 0) parent.insertBefore(row, sibling);
+      else parent.insertBefore(sibling, row);
+    }
+
+    function selectAllInsertColumns(value = true) {
+      const table = document.getElementById('ins-table')?.value;
+      if (!table || !tablesData[table]) return;
+      tablesData[table].columns.forEach(col => {
+        const checkbox = document.getElementById(`if-check-${normalizeId(col.name)}`);
+        if (checkbox) checkbox.checked = value;
+      });
+    }
+
+    function clearInsert() {
+      const rows = document.querySelectorAll('#insert-form .insert-field-row');
+      rows.forEach(row => {
+        const input = row.querySelector('input[id^="if-"]:not([type=checkbox])');
+        if (input) input.value = '';
+      });
+      document.getElementById('ins-resp').style.display = 'none';
+    }
+
+    async function doInsert() {
+      await findMaster();
+      const table = document.getElementById('ins-table')?.value;
+      const rows = document.querySelectorAll('#insert-form .insert-field-row');
+      const data = {};
+      rows.forEach(row => {
+        const checkbox = row.querySelector('input[type="checkbox"]');
+        const input = row.querySelector('input[id^="if-"]:not([type=checkbox])');
+        const colName = row.dataset.col;
+        if (checkbox?.checked && input && colName) {
+          data[colName] = input.value;
+        }
+      });
+      if (!Object.keys(data).length) {
+        return showResp('ins-resp', 'Select at least one column and provide its value.', true);
+      }
+      const resp = await api(MASTER + '/insert', 'POST', { type: 'INSERT', table, data });
+      showResp('ins-resp', resp, !resp.success);
+    }
+
+    async function doUpdate() {
+      await findMaster();
+      const table = document.getElementById('upd-table')?.value;
+      const sk = document.getElementById('upd-sk').value.trim();
+      const sv = document.getElementById('upd-sv').value.trim();
+      const wk = document.getElementById('upd-wk').value.trim();
+      const wv = document.getElementById('upd-wv').value.trim();
+      if (!table || !sk || !sv || !wk || !wv) return showResp('upd-resp', 'Fill all update fields.', true);
+      const resp = await api(MASTER + '/update', 'POST', { type: 'UPDATE', table, data: { [sk]: sv }, where: { [wk]: wv } });
+      showResp('upd-resp', resp, !resp.success);
+    }
+
+    async function doDelete() {
+      await findMaster();
+      const table = document.getElementById('del-table')?.value;
+      const wk = document.getElementById('del-wk').value.trim();
+      const wv = document.getElementById('del-wv').value.trim();
+      if (!table || !wk || !wv) return showResp('del-resp', 'Fill all delete fields.', true);
+      const resp = await api(MASTER + '/delete', 'POST', { type: 'DELETE', table, where: { [wk]: wv } });
+      showResp('del-resp', resp, !resp.success);
+    }
+
+    async function doSelect() {
+      await findMaster();
+      const table = document.getElementById('sel-table')?.value;
+      const key = document.getElementById('w-key').value.trim();
+      const val = document.getElementById('w-val').value.trim();
+      const where = key && val ? { [key]: val } : {};
+      const resp = await api(MASTER + '/select', 'POST', { type: 'SELECT', table, where });
+      renderTable('query-res', resp);
+    }
+
+    async function doJoin() {
+      await findMaster();
+      const t1 = document.getElementById('j-t1')?.value;
+      const t2 = document.getElementById('j-t2')?.value;
+      const on = document.getElementById('j-on').value.trim();
+      if (!t1 || !t2 || !on) return alert('Fill all join fields.');
+      const resp = await api(MASTER + '/join', 'POST', { type: 'SELECT', table: t1, where: {}, join: { table: t2, on, join_type: 'INNER' } });
+      renderTable('query-res', resp);
+    }
+
+    async function doSearch() {
+      const table = document.getElementById('srch-table')?.value;
+      const term = document.getElementById('srch-term').value.trim();
+      if (!table || !term) return document.getElementById('srch-res').textContent = 'Enter search term and table.';
+      const resp = await api(NODEJS + '/search', 'POST', { table, term });
+      if (!resp.success) return document.getElementById('srch-res').textContent = resp.message || 'Search failed.';
+      const results = resp.data?.results || [];
+      document.getElementById('srch-res').innerHTML = results.length ? `<pre>${JSON.stringify(results, null, 2)}</pre>` : '<p class="note">No matches found.</p>';
+    }
+
+    async function doAnalyze() {
+      const table = document.getElementById('ana-table')?.value;
+      if (!table) return document.getElementById('ana-res').textContent = 'Select a table first.';
+      const resp = await api(PYTHON + '/analyze', 'POST', { table });
+      document.getElementById('ana-res').textContent = resp.success ? JSON.stringify(resp.data, null, 2) : resp.message || 'Analysis failed.';
+    }
+
+    async function doAggregate() {
+      const table = document.getElementById('agg-table')?.value;
+      const op = document.getElementById('agg-op')?.value;
+      const col = document.getElementById('agg-col').value.trim();
+      if (!table || !op || !col) return document.getElementById('agg-res').textContent = 'Select table, operation, and column.';
+      const resp = await api(NODEJS + '/aggregate', 'POST', { table, op, column: col });
+      document.getElementById('agg-res').textContent = resp.success ? JSON.stringify(resp.data, null, 2) : resp.message || 'Aggregation failed.';
+    }
+
+    async function loadNodes() {
+      await findMaster();
+      await loadDashboard(true);
+    }
+
+    function renderTable(id, resp) {
+      const target = document.getElementById(id);
+      if (!resp?.success) {
+        target.innerHTML = `<p class="note" style="color:#ff8fa1;">${resp?.message || 'Request failed.'}</p>`;
+        return;
+      }
+      const rows = resp.data || [];
+      if (!rows.length) return target.innerHTML = '<p class="note">No rows returned.</p>';
+      const cols = Object.keys(rows[0]);
+      target.innerHTML = `<div class="table-wrapper"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${cols.map(c => `<td>${row[c] ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+
+    async function isAlive(url) {
+      try { const res = await fetch(url + '/health', { signal: AbortSignal.timeout(2000) }); return res.ok; } catch { return false; }
+    }
+  </script>
+</body>
+
+</html>

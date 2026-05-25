@@ -1,0 +1,28 @@
+{
+  "name": "mydb",
+  "tables": {
+    "users": {
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "rows": [
+        {
+          "id": "1",
+          "name": "Alice"
+        },
+        {
+          "id": "1",
+          "name": "Alice"
+        }
+      ]
+    }
+  }
+}

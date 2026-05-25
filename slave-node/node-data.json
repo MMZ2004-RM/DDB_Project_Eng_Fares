@@ -1,0 +1,242 @@
+{
+  "name": "mydb",
+  "tables": {
+    "orders": {
+      "name": "orders",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "user_id",
+          "type": "int",
+          "foreign_key": "users.id"
+        },
+        {
+          "name": "product",
+          "type": "string"
+        }
+      ],
+      "rows": [
+        {
+          "id": "1",
+          "product": "Laptop",
+          "user_id": "1"
+        },
+        {
+          "id": "3",
+          "product": "Tablet",
+          "user_id": "2"
+        }
+      ]
+    },
+    "products": {
+      "name": "products",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "price",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "id": "1",
+          "name": "Laptop",
+          "price": "999"
+        }
+      ]
+    },
+    "users": {
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "rows": [
+        {
+          "id": "1",
+          "name": "Ahmed"
+        },
+        {
+          "id": "3",
+          "name": "Sara"
+        },
+        {
+          "id": "1",
+          "name": "Ahmed"
+        }
+      ]
+    },
+    "Nourihan": {
+      "name": "Nourihan",
+      "columns": [
+        {
+          "name": "nameNourihan",
+          "type": "string"
+        },
+        {
+          "name": "ageNourihan",
+          "type": "int"
+        },
+        {
+          "name": "incomeNourihan",
+          "type": "float"
+        }
+      ],
+      "rows": [
+        {
+          "ageNourihan": "",
+          "incomeNourihan": "",
+          "nameNourihan": ""
+        },
+        {
+          "ageNourihan": "",
+          "incomeNourihan": "",
+          "nameNourihan": ""
+        },
+        {
+          "ageNourihan": "",
+          "incomeNourihan": "",
+          "nameNourihan": ""
+        },
+        {
+          "ageNourihan": "",
+          "incomeNourihan": "",
+          "nameNourihan": ""
+        },
+        {
+          "ageNourihan": "",
+          "incomeNourihan": "",
+          "nameNourihan": ""
+        },
+        {
+          "ageNourihan": "",
+          "incomeNourihan": "",
+          "nameNourihan": ""
+        },
+        {
+          "ageNourihan": "",
+          "incomeNourihan": "",
+          "nameNourihan": ""
+        }
+      ]
+    },
+    "test": {
+      "name": "test",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ],
+      "rows": [
+        {
+          "id": "1",
+          "name": "Ahmed"
+        },
+        {
+          "id": "2",
+          "name": "Mohamed"
+        }
+      ]
+    },
+    "students": {
+      "name": "students",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "grade",
+          "type": "int"
+        }
+      ],
+      "rows": [
+        {
+          "grade": "50",
+          "id": "2",
+          "name": "mo salah"
+        },
+        {
+          "grade": "50",
+          "id": "2",
+          "name": "mo salah"
+        },
+        {
+          "grade": "50",
+          "id": "2",
+          "name": "mo salah"
+        },
+        {
+          "grade": "50",
+          "id": "2",
+          "name": "mo salah"
+        },
+        {
+          "grade": "96",
+          "id": "4",
+          "name": "fady"
+        },
+        {
+          "grade": "96",
+          "id": "4",
+          "name": "fady"
+        },
+        {
+          "grade": "43",
+          "id": "9",
+          "name": "kalea"
+        },
+        {
+          "grade": "43",
+          "id": "9",
+          "name": "kalea"
+        },
+        {
+          "grade": "43",
+          "id": "9",
+          "name": "kalea"
+        },
+        {
+          "grade": "69",
+          "id": "10",
+          "name": "gamy"
+        },
+        {
+          "grade": "69",
+          "id": "10",
+          "name": "gamy"
+        },
+        {
+          "grade": "38",
+          "id": "73",
+          "name": "hadeer"
+        }
+      ]
+    }
+  }
+}
